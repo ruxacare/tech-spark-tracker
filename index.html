@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tech Spark — Service &amp; Sales Tracker</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-2: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 17, 32, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.key-active {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.green { color: #4ade80; }
+    .stat-value.blue { color: #38bdf8; }
+    .stat-value.amber { color: #fbbf24; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid.three-col {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .scan-box {
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .scan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .camera-wrap {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      display: none;
+    }
+
+    .camera-wrap.active {
+      display: block;
+    }
+
+    video, .preview-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-img {
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .preview-img.active {
+      display: block;
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-banner.info {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+    }
+
+    .status-banner.success {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+    }
+
+    .status-banner.error {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .decoded-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .record-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .record-numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .chip.profit-pos {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+
+    .chip.profit-neg {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cipher-help {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">TS</div>
+      <div>
+        <div class="brand-title">Tech Spark</div>
+        <div class="brand-sub">Service &amp; Sales Tracker</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="openKeyModalBtn" class="icon-btn" title="Gemini API Key">🔑</button>
+      <button type="button" id="quickAddBtn" class="icon-btn" title="Add Record">＋</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" aria-label="Summary Statistics">
+      <div class="stat-card">
+        <div class="stat-label">Total Sales</div>
+        <div id="statSales" class="stat-value blue">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Cost</div>
+        <div id="statCost" class="stat-value amber">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Net Profit</div>
+        <div id="statProfit" class="stat-value green">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Records</div>
+        <div id="statCount" class="stat-value">0</div>
+      </div>
+    </section>
+
+    <section id="tab-add" class="tab-pane active">
+      <div class="card">
+        <h2 class="card-title">
+          <span>Add Service / Sale</span>
+          <span id="activeModelBadge" class="chip">Ready</span>
+        </h2>
+
+        <div class="scan-box">
+          <label style="margin-bottom: 4px; color: #7dd3fc;">AI Sticker / Tag Scanner (A=0 .. J=9)</label>
+          <div class="cipher-help">Snap or upload a price sticker/tag. Letter codes like ABC decode to digits (A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9).</div>
+
+          <div class="scan-actions">
+            <button type="button" id="toggleCameraBtn" class="btn btn-secondary btn-sm">📷 Live Camera</button>
+            <label for="photoInput" class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">🖼️ Choose Photo</label>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" style="display: none;" />
+            <button type="button" id="runScanBtn" class="btn btn-primary btn-sm" disabled>✨ AI Scan</button>
+          </div>
+
+          <div id="cameraWrap" class="camera-wrap">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div style="padding: 8px; display: flex; gap: 8px; justify-content: flex-end; background: #0f172a;">
+              <button type="button" id="capturePhotoBtn" class="btn btn-success btn-sm">📸 Capture</button>
+              <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">✕ Close</button>
+            </div>
+          </div>
+
+          <img id="previewImg" class="preview-img" alt="Selected sticker preview" />
+          <div id="scanStatus" class="status-banner info" style="display: none;"></div>
+        </div>
+
+        <form id="recordForm" class="form-grid">
+          <div class="form-grid two-col">
+            <div>
+              <label for="productName">Product / Service Name *</label>
+              <input id="productName" type="text" placeholder="e.g. Display Replacement / Battery" required />
+            </div>
+            <div>
+              <label for="category">Type</label>
+              <select id="category">
+                <option value="Service">Service</option>
+                <option value="Spare / Sale">Spare / Sale</option>
+                <option value="Accessory">Accessory</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid three-col">
+            <div>
+              <label for="costCode">Cost Code (A=0..J=9)</label>
+              <input id="costCode" type="text" placeholder="e.g. BCE" autocomplete="off" />
+              <div id="decodedCostPill" class="decoded-pill" style="display: none;"></div>
+            </div>
+            <div>
+              <label for="costPrice">Cost Price *</label>
+              <input id="costPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+            <div>
+              <label for="sellPrice">Selling Price *</label>
+              <input id="sellPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div>
+              <label for="customerNote">Customer / Device Note</label>
+              <input id="customerNote" type="text" placeholder="Optional model or note" />
+            </div>
+            <div>
+              <label for="recordDate">Date</label>
+              <input id="recordDate" type="date" required />
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
+            <button type="submit" class="btn btn-success" style="flex: 1; min-width: 160px;">✓ Save Entry</button>
+            <button type="button" id="clearFormBtn" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-records" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Saved Records</span>
+          <input id="searchInput" type="search" placeholder="Search item or note..." style="max-width: 210px; padding: 7px 10px; font-size: 13px;" />
+        </div>
+        <div id="recordsList" class="record-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="tab-pane">
+      <div class="card">
+        <h2 class="card-title">Reports &amp; Export</h2>
+        <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
+          Export all service and sales entries as a CSV file for Excel or Google Sheets, or clear stored local data.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" id="exportCsvBtn" class="btn btn-primary">⬇ Download CSV</button>
+          <button type="button" id="resetAllBtn" class="btn btn-danger">🗑 Clear All Data</button>
+        </div>
+        <div id="reportSummaryBox" class="status-banner info" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-btn active" data-tab="tab-add">
+      <span>➕</span>
+      <span>Add Entry</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-records">
+      <span>📋</span>
+      <span>Records</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-reports">
+      <span>📊</span>
+      <span>Reports</span>
+    </button>
+  </nav>
+
+  <div id="keyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-card">
+      <h3 id="keyModalTitle" style="margin: 0 0 8px; font-size: 17px;">Gemini API Key Settings</h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
+        Saved locally in your browser. Automatic fallback tests available Gemini vision models if one fails.
+      </p>
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off" />
+      <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+        <input id="showKeyCheckbox" type="checkbox" style="width: auto;" />
+        <label for="showKeyCheckbox" style="margin: 0; font-weight: 400; cursor: pointer;">Show API key</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="closeKeyModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" id="saveKeyBtn" class="btn btn-primary btn-sm">Save Key</button>
+      </div>
+    </div>
+  </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Tech Spark — Service &amp; Sales Tracker</title>
+  <meta name="theme-color" content="#0f172a" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-2: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 88px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      background: rgba(11, 17, 32, 0.88);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.key-active {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.12);
+      color: #86efac;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 680px) {
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-value.green { color: #4ade80; }
+    .stat-value.blue { color: #38bdf8; }
+    .stat-value.amber { color: #fbbf24; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid.three-col {
+        grid-template-columns: 1fr 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 11px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      color: #fff;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm {
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .scan-box {
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.06);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .scan-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .camera-wrap {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+      display: none;
+    }
+
+    .camera-wrap.active {
+      display: block;
+    }
+
+    video, .preview-img {
+      width: 100%;
+      max-height: 260px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-img {
+      margin-top: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+
+    .preview-img.active {
+      display: block;
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .status-banner.info {
+      border-color: rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+    }
+
+    .status-banner.success {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.12);
+      color: #bbf7d0;
+    }
+
+    .status-banner.error {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+    }
+
+    .decoded-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .record-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .record-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .record-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .record-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .record-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .record-numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .chip {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+    }
+
+    .chip.profit-pos {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.3);
+    }
+
+    .chip.profit-neg {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.3);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      gap: 6px;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--primary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .cipher-help {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-badge">TS</div>
+      <div>
+        <div class="brand-title">Tech Spark</div>
+        <div class="brand-sub">Service &amp; Sales Tracker</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button type="button" id="openKeyModalBtn" class="icon-btn" title="Gemini API Key">🔑</button>
+      <button type="button" id="quickAddBtn" class="icon-btn" title="Add Record">＋</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-grid" aria-label="Summary Statistics">
+      <div class="stat-card">
+        <div class="stat-label">Total Sales</div>
+        <div id="statSales" class="stat-value blue">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Cost</div>
+        <div id="statCost" class="stat-value amber">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Net Profit</div>
+        <div id="statProfit" class="stat-value green">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Records</div>
+        <div id="statCount" class="stat-value">0</div>
+      </div>
+    </section>
+
+    <section id="tab-add" class="tab-pane active">
+      <div class="card">
+        <h2 class="card-title">
+          <span>Add Service / Sale</span>
+          <span id="activeModelBadge" class="chip">Ready</span>
+        </h2>
+
+        <div class="scan-box">
+          <label style="margin-bottom: 4px; color: #7dd3fc;">AI Sticker / Tag Scanner (A=0 .. J=9)</label>
+          <div class="cipher-help">Snap or upload a price sticker/tag. Letter codes like ABC decode to digits (A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9).</div>
+
+          <div class="scan-actions">
+            <button type="button" id="toggleCameraBtn" class="btn btn-secondary btn-sm">📷 Live Camera</button>
+            <label for="photoInput" class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">🖼️ Choose Photo</label>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" style="display: none;" />
+            <button type="button" id="runScanBtn" class="btn btn-primary btn-sm" disabled>✨ AI Scan</button>
+          </div>
+
+          <div id="cameraWrap" class="camera-wrap">
+            <video id="cameraVideo" autoplay playsinline muted></video>
+            <div style="padding: 8px; display: flex; gap: 8px; justify-content: flex-end; background: #0f172a;">
+              <button type="button" id="capturePhotoBtn" class="btn btn-success btn-sm">📸 Capture</button>
+              <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">✕ Close</button>
+            </div>
+          </div>
+
+          <img id="previewImg" class="preview-img" alt="Selected sticker preview" />
+          <div id="scanStatus" class="status-banner info" style="display: none;"></div>
+        </div>
+
+        <form id="recordForm" class="form-grid">
+          <div class="form-grid two-col">
+            <div>
+              <label for="productName">Product / Service Name *</label>
+              <input id="productName" type="text" placeholder="e.g. Display Replacement / Battery" required />
+            </div>
+            <div>
+              <label for="category">Type</label>
+              <select id="category">
+                <option value="Service">Service</option>
+                <option value="Spare / Sale">Spare / Sale</option>
+                <option value="Accessory">Accessory</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid three-col">
+            <div>
+              <label for="costCode">Cost Code (A=0..J=9)</label>
+              <input id="costCode" type="text" placeholder="e.g. BCE" autocomplete="off" />
+              <div id="decodedCostPill" class="decoded-pill" style="display: none;"></div>
+            </div>
+            <div>
+              <label for="costPrice">Cost Price *</label>
+              <input id="costPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+            <div>
+              <label for="sellPrice">Selling Price *</label>
+              <input id="sellPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
+            </div>
+          </div>
+
+          <div class="form-grid two-col">
+            <div>
+              <label for="customerNote">Customer / Device Note</label>
+              <input id="customerNote" type="text" placeholder="Optional model or note" />
+            </div>
+            <div>
+              <label for="recordDate">Date</label>
+              <input id="recordDate" type="date" required />
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
+            <button type="submit" class="btn btn-success" style="flex: 1; min-width: 160px;">✓ Save Entry</button>
+            <button type="button" id="clearFormBtn" class="btn btn-secondary">Clear</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="tab-records" class="tab-pane">
+      <div class="card">
+        <div class="card-title">
+          <span>Saved Records</span>
+          <input id="searchInput" type="search" placeholder="Search item or note..." style="max-width: 210px; padding: 7px 10px; font-size: 13px;" />
+        </div>
+        <div id="recordsList" class="record-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-reports" class="tab-pane">
+      <div class="card">
+        <h2 class="card-title">Reports &amp; Export</h2>
+        <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
+          Export all service and sales entries as a CSV file for Excel or Google Sheets, or clear stored local data.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <button type="button" id="exportCsvBtn" class="btn btn-primary">⬇ Download CSV</button>
+          <button type="button" id="resetAllBtn" class="btn btn-danger">🗑 Clear All Data</button>
+        </div>
+        <div id="reportSummaryBox" class="status-banner info" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main Navigation">
+    <button type="button" class="nav-btn active" data-tab="tab-add">
+      <span>➕</span>
+      <span>Add Entry</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-records">
+      <span>📋</span>
+      <span>Records</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="tab-reports">
+      <span>📊</span>
+      <span>Reports</span>
+    </button>
+  </nav>
+
+  <div id="keyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+    <div class="modal-card">
+      <h3 id="keyModalTitle" style="margin: 0 0 8px; font-size: 17px;">Gemini API Key Settings</h3>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
+        Saved locally in your browser. Automatic fallback tests available Gemini vision models if one fails.
+      </p>
+      <label for="apiKeyInput">Gemini API Key</label>
+      <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off" />
+      <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
+        <input id="showKeyCheckbox" type="checkbox" style="width: auto;" />
+        <label for="showKeyCheckbox" style="margin: 0; font-weight: 400; cursor: pointer;">Show API key</label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="closeKeyModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
+        <button type="button" id="saveKeyBtn" class="btn btn-primary btn-sm">Save Key</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      const STORAGE_RECORDS_KEY = 'tech_spark_records_v1';
+      const STORAGE_API_KEY = 'tech_spark_gemini_api_key_v1';
+      const DEFAULT_API_KEY = '';
+
+      const CIPHER_MAP = {
+        A: '0', B: '1', C: '2', D: '3', E: '4',
+        F: '5', G: '6', H: '7', I: '8', J: '9'
+      };
+
+      const MODEL_CANDIDATES = [
+        { version: 'v1beta', model: 'gemini-2.5-flash' },
+        { version: 'v1beta', model: 'gemini-2.0-flash' },
+        { version: 'v1beta', model: 'gemini-1.5-flash' },
+        { version: 'v1', model: 'gemini-1.5-flash' },
+        { version: 'v1beta', model: 'gemini-1.5-pro' },
+        { version: 'v1', model: 'gemini-1.5-pro' }
+      ];
+
+      let records = loadRecords();
+      let apiKey = loadApiKey();
+      let cameraStream = null;
+      let currentImageDataUrl = null;
+
+      const els = {
+        statSales: document.getElementById('statSales'),
+        statCost: document.getElementById('statCost'),
+        statProfit: document.getElementById('statProfit'),
+        statCount: document.getElementById('statCount'),
+        activeModelBadge: document.getElementById('activeModelBadge'),
+        toggleCameraBtn: document.getElementById('toggleCameraBtn'),
+        stopCameraBtn: document.getElementById('stopCameraBtn'),
+        capturePhotoBtn: document.getElementById('capturePhotoBtn'),
+        photoInput: document.getElementById('photoInput'),
+        runScanBtn: document.getElementById('runScanBtn'),
+        cameraWrap: document.getElementById('cameraWrap'),
+        cameraVideo: document.getElementById('cameraVideo'),
+        previewImg: document.getElementById('previewImg'),
+        scanStatus: document.getElementById('scanStatus'),
+        recordForm: document.getElementById('recordForm'),
+        productName: document.getElementById('productName'),
+        category: document.getElementById('category'),
+        costCode: document.getElementById('costCode'),
+        decodedCostPill: document.getElementById('decodedCostPill'),
+        costPrice: document.getElementById('costPrice'),
+        sellPrice: document.getElementById('sellPrice'),
+        customerNote: document.getElementById('customerNote'),
+        recordDate: document.getElementById('recordDate'),
+        clearFormBtn: document.getElementById('clearFormBtn'),
+        searchInput: document.getElementById('searchInput'),
+        recordsList: document.getElementById('recordsList'),
+        exportCsvBtn: document.getElementById('exportCsvBtn'),
+        resetAllBtn: document.getElementById('resetAllBtn'),
+        reportSummaryBox: document.getElementById('reportSummaryBox'),
+        openKeyModalBtn: document.getElementById('openKeyModalBtn'),
+        quickAddBtn: document.getElementById('quickAddBtn'),
+        keyModal: document.getElementById('keyModal'),
+        apiKeyInput: document.getElementById('apiKeyInput'),
+        showKeyCheckbox: document.getElementById('showKeyCheckbox'),
+        closeKeyModalBtn: document.getElementById('closeKeyModalBtn'),
+        saveKeyBtn: document.getElementById('saveKeyBtn'),
+        navBtns: document.querySelectorAll('.nav-btn'),
+        tabPanes: document.querySelectorAll('.tab-pane')
+      };
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveRecords() {
+        try {
+          localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+        } catch (err) {
+          setScanStatus('Storage warning: could not save records locally (' + err.message + ').', 'error');
+        }
+      }
+
+      function loadApiKey() {
+        try {
+          const saved = localStorage.getItem(STORAGE_API_KEY);
+          return saved && saved.trim() ? saved.trim() : DEFAULT_API_KEY;
+        } catch (_) {
+          return DEFAULT_API_KEY;
+        }
+      }
+
+      function saveApiKey(val) {
+        const cleaned = (val || '').trim();
+        apiKey = cleaned || DEFAULT_API_KEY;
+        try {
+          localStorage.setItem(STORAGE_API_KEY, apiKey);
+        } catch (_) {}
+        updateKeyButtonState();
+      }
+
+      function updateKeyButtonState() {
+        if (apiKey && apiKey.trim().length > 0) {
+          els.openKeyModalBtn.classList.add('key-active');
+          els.openKeyModalBtn.title = 'Gemini API Key configured';
+        } else {
+          els.openKeyModalBtn.classList.remove('key-active');
+          els.openKeyModalBtn.title = 'Set Gemini API Key';
+        }
+      }
+
+      function setTodayDate() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        const localIso = new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        els.recordDate.value = localIso;
+      }
+
+      function decodeCostCode(rawCode) {
+        if (!rawCode) return null;
+        const upper = rawCode.toUpperCase().replace(/[^A-J0-9.]/g, '');
+        if (!upper) return null;
+        let numericStr = '';
+        for (const ch of upper) {
+          if (Object.prototype.hasOwnProperty.call(CIPHER_MAP, ch)) {
+            numericStr += CIPHER_MAP[ch];
+          } else if (/[0-9.]/.test(ch)) {
+            numericStr += ch;
+          }
+        }
+        const num = parseFloat(numericStr);
+        return Number.isFinite(num) ? num : null;
+      }
+
+      function handleCostCodeInput() {
+        const codeVal = els.costCode.value.trim();
+        const decoded = decodeCostCode(codeVal);
+        if (decoded !== null && codeVal.length > 0) {
+          els.decodedCostPill.style.display = 'inline-flex';
+          els.decodedCostPill.textContent = 'Decoded Cost: ' + decoded.toFixed(2);
+          els.costPrice.value = decoded.toFixed(2);
+        } else {
+          els.decodedCostPill.style.display = 'none';
+          els.decodedCostPill.textContent = '';
+        }
+      }
+
+      function setScanStatus(message, type) {
+        els.scanStatus.style.display = 'block';
+        els.scanStatus.className = 'status-banner ' + (type || 'info');
+        els.scanStatus.textContent = message;
+      }
+
+      function setSelectedImage(dataUrl) {
+        currentImageDataUrl = dataUrl;
+        if (dataUrl) {
+          els.previewImg.src = dataUrl;
+          els.previewImg.classList.add('active');
+          els.runScanBtn.disabled = false;
+        } else {
+          els.previewImg.removeAttribute('src');
+          els.previewImg.classList.remove('active');
+          els.runScanBtn.disabled = true;
+        }
+      }
+
+      async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          setScanStatus('Live camera API is not available in this browser context. Use "Choose Photo" or open over HTTPS.', 'error');
+          return;
+        }
+        stopCamera();
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          els.cameraVideo.srcObject = cameraStream;
+          els.cameraWrap.classList.add('active');
+          setScanStatus('Camera ready. Point at the sticker and tap Capture.', 'info');
+        } catch (err) {
+          setScanStatus('Camera permission/access error: ' + (err.message || err) + '. You can still use "Choose Photo".', 'error');
+        }
+      }
+
+      function stopCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        els.cameraVideo.srcObject = null;
+        els.cameraWrap.classList.remove('active');
+      }
+
+      function captureFromCamera() {
+        if (!els.cameraVideo.videoWidth || !els.cameraVideo.videoHeight) {
+          setScanStatus('Camera frame is not ready yet. Wait a second and try Capture again.', 'error');
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = els.cameraVideo.videoWidth;
+        canvas.height = els.cameraVideo.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(els.cameraVideo, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
+        setSelectedImage(dataUrl);
+        stopCamera();
+        setScanStatus('Photo captured. Tap "AI Scan" to read product and cost code.', 'info');
+      }
+
+      function handlePhotoFileChange(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          setSelectedImage(ev.target.result);
+          setScanStatus('Photo loaded (' + file.name + '). Tap "AI Scan" to extract details.', 'info');
+        };
+        reader.onerror = function () {
+          setScanStatus('Could not read the selected image file.', 'error');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function parseDataUrl(dataUrl) {
+        const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrl || '');
+        if (!match) return null;
+        return { mimeType: match[1], base64Data: match[2] };
+      }
+
+      function extractJsonFromText(text) {
+        if (!text) return null;
+        const cleaned = text.replace(/```json|```/gi, '').trim();
+        const start = cleaned.indexOf('{');
+        const end = cleaned.lastIndexOf('}');
+        if (start === -1 || end === -1 || end <= start) return null;
+        try {
+          return JSON.parse(cleaned.slice(start, end + 1));
+        } catch (_) {
+          return null;
+        }
+      }
+
+      async function callGeminiCandidate(candidate, parsedImg, promptText, authMode) {
+        const baseUrl = `https://generativelanguage.googleapis.com/${candidate.version}/models/${candidate.model}:generateContent`;
+        const url = authMode === 'query'
+          ? `${baseUrl}?key=${encodeURIComponent(apiKey)}`
+          : baseUrl;
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (authMode === 'bearer') {
+          headers['Authorization'] = `Bearer ${apiKey}`;
+        }
+
+        const payload = {
+          contents: [
+            {
+              role: 'user',
+              parts: [
+                { text: promptText },
+                {
+                  inlineData: {
+                    mimeType: parsedImg.mimeType,
+                    data: parsedImg.base64Data
+                  }
+                }
+              ]
+            }
+          ]
+        };
+
+        const response = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(payload)
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const apiErr = (data && data.error && data.error.message) ? data.error.message : `HTTP ${response.status}`;
+          throw new Error(`${candidate.model} (${candidate.version}, ${authMode}): ${apiErr}`);
+        }
+
+        const parts = (((data || {}).candidates || [])[0] || {}).content?.parts || [];
+        const textOut = parts.map(p => p.text || '').join('\n').trim();
+        if (!textOut) {
+          throw new Error(`${candidate.model} (${candidate.version}): Empty response from model`);
+        }
+        return textOut;
+      }
+
+      async function runAiScan() {
+        if (!currentImageDataUrl) {
+          setScanStatus('Please capture or choose a sticker image first.', 'error');
+          return;
+        }
+        const activeKey = (apiKey || '').trim();
+        if (!activeKey) {
+          setScanStatus('API key is missing. Tap the key icon in the top bar to add your Gemini API key.', 'error');
+          return;
+        }
+
+        const parsedImg = parseDataUrl(currentImageDataUrl);
+        if (!parsedImg) {
+          setScanStatus('Unsupported image format. Please choose another photo.', 'error');
+          return;
+        }
+
+        const promptText = [
+          'Read this mobile spare/service price sticker or tag.',
+          'Cost cipher: A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9.',
+          'Return ONLY valid JSON with keys:',
+          '{"product_name": string, "cost_code": string, "decoded_cost": number|null, "suggested_sell_price": number|null, "raw_text": string}'
+        ].join(' ');
+
+        els.runScanBtn.disabled = true;
+        setScanStatus('Scanning sticker with automatic model fallback...', 'info');
+
+        const errors = [];
+        const authModes = ['query', 'bearer'];
+
+        for (const candidate of MODEL_CANDIDATES) {
+          for (const authMode of authModes) {
+            try {
+              const rawText = await callGeminiCandidate(candidate, parsedImg, promptText, authMode);
+              const parsedJson = extractJsonFromText(rawText) || {};
+
+              const foundName = (parsedJson.product_name || '').toString().trim();
+              const foundCode = (parsedJson.cost_code || '').toString().trim().toUpperCase();
+              const decodedFromCode = decodeCostCode(foundCode);
+              const numericCost = typeof parsedJson.decoded_cost === 'number' && Number.isFinite(parsedJson.decoded_cost)
+                ? parsedJson.decoded_cost
+                : decodedFromCode;
+
+              if (foundName && !els.productName.value.trim()) {
+                els.productName.value = foundName;
+              } else if (foundName) {
+                els.productName.value = foundName;
+              }
+
+              if (foundCode) {
+                els.costCode.value = foundCode;
+              }
+
+              if (numericCost !== null && Number.isFinite(numericCost)) {
+                els.costPrice.value = Number(numericCost).toFixed(2);
+                els.decodedCostPill.style.display = 'inline-flex';
+                els.decodedCostPill.textContent = 'Decoded Cost: ' + Number(numericCost).toFixed(2);
+              } else {
+                handleCostCodeInput();
+              }
+
+              if (typeof parsedJson.suggested_sell_price === 'number' && Number.isFinite(parsedJson.suggested_sell_price) && parsedJson.suggested_sell_price > 0) {
+                els.sellPrice.value = Number(parsedJson.suggested_sell_price).toFixed(2);
+              }
+
+              const modelLabel = `${candidate.model} (${candidate.version})`;
+              els.activeModelBadge.textContent = modelLabel;
+              setScanStatus(
+                `Scan succeeded using ${modelLabel}.\nProduct: ${foundName || 'Not detected'} | Code: ${foundCode || 'None'} | Cost: ${numericCost !== null ? Number(numericCost).toFixed(2) : 'N/A'}`,
+                'success'
+              );
+              els.runScanBtn.disabled = false;
+              return;
+            } catch (err) {
+              errors.push(err.message || String(err));
+            }
+          }
+        }
+
+        els.activeModelBadge.textContent = 'Scan Failed';
+        setScanStatus(
+          'All candidate models failed. Check your API key, billing/quota, or network:\n' + errors.slice(0, 4).join('\n'),
+          'error'
+        );
+        els.runScanBtn.disabled = false;
+      }
+
+      function renderStats() {
+        let totalSales = 0;
+        let totalCost = 0;
+        for (const r of records) {
+          totalSales += Number(r.sellPrice) || 0;
+          totalCost += Number(r.costPrice) || 0;
+        }
+        const netProfit = totalSales - totalCost;
+
+        els.statSales.textContent = totalSales.toFixed(2);
+        els.statCost.textContent = totalCost.toFixed(2);
+        els.statProfit.textContent = netProfit.toFixed(2);
+        els.statProfit.className = 'stat-value ' + (netProfit < 0 ? 'red' : 'green');
+        els.statCount.textContent = String(records.length);
+
+        els.reportSummaryBox.textContent =
+          `Entries: ${records.length} | Total Sales: ${totalSales.toFixed(2)} | Total Cost: ${totalCost.toFixed(2)} | Net Profit: ${netProfit.toFixed(2)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderRecords() {
+        const query = (els.searchInput.value || '').trim().toLowerCase();
+        const filtered = records.filter(r => {
+          if (!query) return true;
+          return (
+            (r.productName || '').toLowerCase().includes(query) ||
+            (r.category || '').toLowerCase().includes(query) ||
+            (r.costCode || '').toLowerCase().includes(query) ||
+            (r.customerNote || '').toLowerCase().includes(query)
+          );
+        });
+
+        if (filtered.length === 0) {
+          els.recordsList.innerHTML = '<div class="empty-state">No matching records found. Add a service or sale entry to get started.</div>';
+          return;
+        }
+
+        els.recordsList.innerHTML = filtered.map(r => {
+          const cost = Number(r.costPrice) || 0;
+          const sell = Number(r.sellPrice) || 0;
+          const profit = sell - cost;
+          const profitClass = profit >= 0 ? 'profit-pos' : 'profit-neg';
+          return `
+            <article class="record-item" data-id="${escapeHtml(r.id)}">
+              <div class="record-top">
+                <div>
+                  <div class="record-name">${escapeHtml(r.productName)}</div>
+                  <div class="record-meta">${escapeHtml(r.category)} • ${escapeHtml(r.date)}${r.customerNote ? ' • ' + escapeHtml(r.customerNote) : ''}</div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm delete-record-btn" data-id="${escapeHtml(r.id)}">Delete</button>
+              </div>
+              <div class="record-numbers">
+                ${r.costCode ? `<span class="chip">Code: ${escapeHtml(r.costCode)}</span>` : ''}
+                <span class="chip">Cost: ${cost.toFixed(2)}</span>
+                <span class="chip">Sell: ${sell.toFixed(2)}</span>
+                <span class="chip ${profitClass}">Profit: ${profit.toFixed(2)}</span>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const name = els.productName.value.trim();
+        const cost = parseFloat(els.costPrice.value);
+        const sell = parseFloat(els.sellPrice.value);
+
+        if (!name) {
+          setScanStatus('Please enter a product or service name.', 'error');
+          els.productName.focus();
+          return;
+        }
+        if (!Number.isFinite(cost) || cost < 0) {
+          setScanStatus('Please enter a valid cost price.', 'error');
+          els.costPrice.focus();
+          return;
+        }
+        if (!Number.isFinite(sell) || sell < 0) {
+          setScanStatus('Please enter a valid selling price.', 'error');
+          els.sellPrice.focus();
+          return;
+        }
+
+        const entry = {
+          id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 7),
+          productName: name,
+          category: els.category.value,
+          costCode: els.costCode.value.trim().toUpperCase(),
+          costPrice: cost,
+          sellPrice: sell,
+          customerNote: els.customerNote.value.trim(),
+          date: els.recordDate.value || new Date().toISOString().slice(0, 10)
+        };
+
+        records.unshift(entry);
+        saveRecords();
+        renderStats();
+        renderRecords();
+        resetForm(false);
+        setScanStatus('Saved "' + entry.productName + '" (Profit: ' + (sell - cost).toFixed(2) + ').', 'success');
+      }
+
+      function resetForm(clearStatus) {
+        els.recordForm.reset();
+        els.decodedCostPill.style.display = 'none';
+        els.decodedCostPill.textContent = '';
+        setSelectedImage(null);
+        setTodayDate();
+        if (clearStatus) {
+          els.scanStatus.style.display = 'none';
+          els.scanStatus.textContent = '';
+        }
+      }
+
+      function deleteRecord(id) {
+        records = records.filter(r => r.id !== id);
+        saveRecords();
+        renderStats();
+        renderRecords();
+      }
+
+      function exportCsv() {
+        const headers = ['Date', 'Type', 'Product / Service', 'Cost Code', 'Cost Price', 'Selling Price', 'Profit', 'Note'];
+        const rows = records.map(r => {
+          const cost = Number(r.costPrice) || 0;
+          const sell = Number(r.sellPrice) || 0;
+          const profit = sell - cost;
+          return [
+            r.date || '',
+            r.category || '',
+            r.productName || '',
+            r.costCode || '',
+            cost.toFixed(2),
+            sell.toFixed(2),
+            profit.toFixed(2),
+            r.customerNote || ''
+          ];
+        });
+
+        const csvContent = [headers, ...rows]
+          .map(row => row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(','))
+          .join('\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'tech-spark-records.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      function clearAllData() {
+        if (!records.length) return;
+        records = [];
+        saveRecords();
+        renderStats();
+        renderRecords();
+        setScanStatus('All local records cleared.', 'info');
+      }
+
+      function switchTab(tabId) {
+        els.tabPanes.forEach(pane => {
+          pane.classList.toggle('active', pane.id === tabId);
+        });
+        els.navBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        if (tabId !== 'tab-add') {
+          stopCamera();
+        }
+      }
+
+      function openKeyModal() {
+        els.apiKeyInput.value = apiKey || '';
+        els.apiKeyInput.type = 'password';
+        els.showKeyCheckbox.checked = false;
+        els.keyModal.classList.add('active');
+      }
+
+      function closeKeyModal() {
+        els.keyModal.classList.remove('active');
+      }
+
+      els.toggleCameraBtn.addEventListener('click', startCamera);
+      els.stopCameraBtn.addEventListener('click', stopCamera);
+      els.capturePhotoBtn.addEventListener('click', captureFromCamera);
+      els.photoInput.addEventListener('change', handlePhotoFileChange);
+      els.runScanBtn.addEventListener('click', runAiScan);
+      els.costCode.addEventListener('input', handleCostCodeInput);
+      els.recordForm.addEventListener('submit', handleFormSubmit);
+      els.clearFormBtn.addEventListener('click', () => resetForm(true));
+      els.searchInput.addEventListener('input', renderRecords);
+      els.exportCsvBtn.addEventListener('click', exportCsv);
+      els.resetAllBtn.addEventListener('click', clearAllData);
+
+      els.recordsList.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('.delete-record-btn');
+        if (delBtn && delBtn.dataset.id) {
+          deleteRecord(delBtn.dataset.id);
+        }
+      });
+
+      els.navBtns.forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      els.quickAddBtn.addEventListener('click', () => {
+        switchTab('tab-add');
+        els.productName.focus();
+      });
+
+      els.openKeyModalBtn.addEventListener('click', openKeyModal);
+      els.closeKeyModalBtn.addEventListener('click', closeKeyModal);
+      els.keyModal.addEventListener('click', (e) => {
+        if (e.target === els.keyModal) closeKeyModal();
+      });
+
+      els.showKeyCheckbox.addEventListener('change', () => {
+        els.apiKeyInput.type = els.showKeyCheckbox.checked ? 'text' : 'password';
+      });
+
+      els.saveKeyBtn.addEventListener('click', () => {
+        saveApiKey(els.apiKeyInput.value);
+        closeKeyModal();
+        setScanStatus('Gemini API key saved locally.', 'success');
+      });
+
+      setTodayDate();
+      updateKeyButtonState();
+      renderStats();
+      renderRecords();
+    })();
+  </script>
+</body>
+</html>
