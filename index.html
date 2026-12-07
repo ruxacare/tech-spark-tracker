@@ -1,713 +1,1043 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Tech Spark — Service &amp; Sales Tracker</title>
-  <meta name="theme-color" content="#0f172a" />
-  <style>
-    :root {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-2: #1e293b;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-2: #0284c7;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
-      --radius: 16px;
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 88px;
-    }
-
-    .app-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(14px);
-      background: rgba(11, 17, 32, 0.88);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .brand-badge {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #38bdf8, #2563eb);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 16px;
-      color: #fff;
-      flex-shrink: 0;
-      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.2;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 16px;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    .icon-btn.key-active {
-      border-color: rgba(34, 197, 94, 0.55);
-      background: rgba(34, 197, 94, 0.12);
-      color: #86efac;
-    }
-
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    @media (min-width: 680px) {
-      .stats-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .stat-value {
-      font-size: 20px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .stat-value.green { color: #4ade80; }
-    .stat-value.blue { color: #38bdf8; }
-    .stat-value.amber { color: #fbbf24; }
-    .stat-value.red { color: #f87171; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0 0 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .form-grid.two-col {
-        grid-template-columns: 1fr 1fr;
-      }
-      .form-grid.three-col {
-        grid-template-columns: 1fr 1fr 1fr;
-      }
-      .form-grid.four-col {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 6px;
-      font-weight: 600;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 11px 12px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-2));
-      color: #fff;
-    }
-
-    .btn-success {
-      background: linear-gradient(135deg, #22c55e, #15803d);
-      color: #fff;
-    }
-
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-danger {
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-sm {
-      padding: 7px 10px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
-
-    .scan-box {
-      border: 1px dashed rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.06);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .scan-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .camera-wrap {
-      margin-top: 12px;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #000;
-      display: none;
-    }
-
-    .camera-wrap.active {
-      display: block;
-    }
-
-    video, .preview-img {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .preview-img {
-      margin-top: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      display: none;
-    }
-
-    .preview-img.active {
-      display: block;
-    }
-
-    .status-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .status-banner.info {
-      border-color: rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.1);
-      color: #bae6fd;
-    }
-
-    .status-banner.success {
-      border-color: rgba(34, 197, 94, 0.45);
-      background: rgba(34, 197, 94, 0.12);
-      color: #bbf7d0;
-    }
-
-    .status-banner.error {
-      border-color: rgba(239, 68, 68, 0.45);
-      background: rgba(239, 68, 68, 0.12);
-      color: #fecaca;
-    }
-
-    .decoded-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      background: rgba(34, 197, 94, 0.14);
-      color: #86efac;
-      border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-
-    .report-table-wrap {
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .report-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 640px;
-      font-size: 13px;
-    }
-
-    .report-table th {
-      text-align: left;
-      padding: 11px 12px;
-      background: rgba(15, 23, 42, 0.85);
-      color: #93c5fd;
-      font-weight: 700;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .report-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: middle;
-    }
-
-    .report-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    .report-table tfoot td {
-      background: rgba(15, 23, 42, 0.7);
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .num-col {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    .chip {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 8px;
-      font-size: 11.5px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid var(--border);
-    }
-
-    .chip.profit-pos {
-      color: #4ade80;
-      border-color: rgba(74, 222, 128, 0.3);
-    }
-
-    .chip.profit-neg {
-      color: #f87171;
-      border-color: rgba(248, 113, 113, 0.3);
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 25;
-      background: rgba(11, 17, 32, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-      gap: 6px;
-    }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 8px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .nav-btn.active {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--primary);
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 480px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .tab-pane {
-      display: none;
-    }
-
-    .tab-pane.active {
-      display: block;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 28px 14px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .cipher-help {
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d1c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tech Spark">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Tech Spark —  & Sales Tracker</title>
+<style>
+  :root{
+    --bg:#070d1c; --panel:#101a30; --panel2:#16223d; --line:#22304f;
+    --text:#e9efff; --muted:#8a9bbd; --blue:#4f9dff; --amber:#ffb020;
+    --green:#22c55e; --teal:#14b8c4; --red:#ef4444; --r:16px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  /* When the on-screen keyboard is open the bottom bar is hidden, so it never floats or repeats */
+  body.kb{padding-bottom:28px}
+  body.kb .tabs{display:none}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+
+  /* Header */
+  .top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background:rgba(7,13,28,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line)}
+  .logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;
+    font-weight:800;letter-spacing:.02em;color:#fff;background:linear-gradient(135deg,#3b82f6,#22d3ee)}
+  .ttl{flex:1;min-width:0;line-height:1.15}
+  .ttl b{display:block;font-size:18px}
+  .ttl small{color:var(--muted);font-size:12.5px}
+  .iconbtn{position:relative;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+    background:var(--panel2);font-size:19px;line-height:1}
+  .dot{position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+  .dot.on{background:var(--green)}
+
+  .wrap{max-width:760px;margin:0 auto;padding:14px 16px}
+  .page{display:none}
+  .page.active{display:block}
+  .muted{color:var(--muted)}
+
+  /* Summary cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+  @media(min-width:640px){.cards{grid-template-columns:repeat(4,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .card .l{color:var(--muted);font-size:13px}
+  .card .v{font-size:24px;font-weight:800;margin-top:4px;word-break:break-word}
+  .c-blue{color:var(--blue)} .c-amber{color:var(--amber)} .c-green{color:var(--green)} .c-red{color:var(--red)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px}
+  .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .phead h2{margin:0;font-size:19px}
+  .chip{font-size:12.5px;padding:4px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .chip.ok{color:var(--green);border-color:#1d5a37} .chip.err{color:var(--red);border-color:#6b2222}
+  .chip.busy{color:var(--amber);border-color:#6b4d12}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:10px 16px;
+    border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:600;user-select:none}
+  .btn:active{transform:scale(.97)}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn.scan{background:linear-gradient(135deg,#0e8f9b,#14b8c4);border-color:#14b8c4;color:#fff}
+  .btn.save{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:#22c55e;color:#04130a;font-weight:800;flex:1}
+  .btn.danger{border-color:var(--red);color:#ff8f8f;background:transparent}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#03122b}
+  .btn.sm{min-height:34px;padding:6px 12px;font-size:13.5px}
+  .btn.block{width:100%}
+
+  /* Scanner */
+  .scanbox{border:1.5px dashed #2f4a78;border-radius:16px;padding:14px;margin-bottom:16px;background:rgba(79,157,255,.05)}
+  .scanbox h3{margin:0 0 6px;font-size:15px;color:var(--blue)}
+  .scanbox p{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:10px}
+  .sr-only{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none}
+  .preview{display:none;margin-top:12px;gap:12px;align-items:flex-start}
+  .preview.show{display:flex}
+  .preview img{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line);flex:none;background:#000}
+  .status{font-size:13.5px;color:var(--muted);white-space:pre-line;word-break:break-word;min-width:0}
+  .status.err{color:#ff8f8f} .status.ok{color:var(--green)}
+  .results{margin-top:10px;display:grid;gap:8px}
+  .res{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px}
+  .res b{display:block;font-size:14px}
+
+  /* Form */
+  label{display:block;font-size:13.5px;color:var(--muted);margin:14px 0 6px}
+  .f{width:100%;min-height:48px;background:#0c1426;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:none}
+  .f:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,157,255,.18)}
+  .f[readonly]{opacity:.75}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .qc{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .qchip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600}
+  .qchip.on{background:var(--amber);color:#1a1200;border-color:var(--amber)}
+  .hint{min-height:18px;margin-top:6px;font-size:13px;color:var(--amber)}
+  .profit{background:#0c1426;border:1px dashed var(--line);border-radius:12px;padding:12px 14px;font-weight:800;font-size:17px}
+  .actions{display:flex;gap:10px;margin-top:18px}
+
+  /* Report */
+  .toolbar{display:flex;gap:10px;margin-bottom:10px}
+  .toolbar .f{flex:1}
+  .dept{margin-bottom:20px}
+  .dhead{font-size:16px;margin:0 0 4px}
+  .dhead b{color:var(--amber);margin-left:6px}
+  .stitle{font-weight:700;text-decoration:underline;margin:0 0 8px}
+  .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;-webkit-overflow-scrolling:touch}
+  table.rt{width:100%;border-collapse:collapse;min-width:0}
+  .rt th,.rt td{padding:8px 5px;border-bottom:1px solid var(--line);font-size:12.5px;text-align:left;vertical-align:top}
+  .rt th:first-child,.rt td:first-child{padding-left:8px;width:1%}
+  .rt td:nth-child(2){min-width:84px;word-break:break-word}
+  .rt th{background:#2b3a9a;color:#fff;font-size:11px;white-space:nowrap}
+  .rt .n{text-align:right;white-space:nowrap}
+  .rt tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
+  .rt tbody tr:last-child td{border-bottom:0}
+  .rt tfoot td{background:#2b3a9a;color:#fff;font-weight:700;border:0}
+  .sub{color:var(--muted);font-size:11.5px;margin-top:2px;word-break:break-word}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+  .del{width:26px;height:26px;border-radius:7px;border:1px solid #6b2222;background:transparent;color:#ff8f8f;font-size:12px;padding:0}
+  .rt th:last-child,.rt td:last-child{padding-right:6px;width:1%}
+  .invsub{display:none}
+  @media(max-width:480px){
+    .c-si,.c-inv{display:none}
+    .invsub{display:inline}
+    .rt th,.rt td{padding:8px 4px;font-size:12px}
+    .rt td:first-child,.rt th:first-child{padding-left:8px}
+  }
+  .empty{padding:28px 10px;text-align:center;color:var(--muted)}
+
+  .grand{background:linear-gradient(180deg,#14213f,#101a30);border:1px solid #2f4a78;border-radius:20px;padding:16px}
+  .grand h3{margin:0 0 8px;font-size:17px}
+  .grow{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+  .grow:last-child{border-bottom:0}
+  .grow span{color:var(--muted)}
+  .grow b{font-size:18px}
+  .grow.big b{font-size:26px}
+
+  /* Export */
+  .xlist{display:grid;gap:12px}
+  .xitem{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+  .xitem div small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .xitem .btn{flex:none}
+
+  /* Bottom bar */
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+    padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(12,19,38,.97);
+    border-top:1px solid var(--line)}
+  .tab{border:0;background:transparent;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;
+    align-items:center;gap:2px;color:var(--muted);font-size:13px;font-weight:600}
+  .tab .ti{font-size:19px;line-height:1.1}
+  .tab.active{background:rgba(79,157,255,.16);color:#bcd8ff}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;padding:16px}
+  .modal.show{display:flex}
+  .sheet{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .sheet h3{margin:0 0 6px}
+  .sheet p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.5}
+  .keyline{display:flex;gap:8px}
+  .keyline .f{flex:1}
+  .sheet .actions{justify-content:flex-end;flex-wrap:wrap}
+
+  /* In-app live camera */
+  .cam{position:fixed;inset:0;z-index:90;background:#000;display:none;flex-direction:column}
+  .cam.show{display:flex}
+  .camstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+  .camstage video{width:100%;height:100%;object-fit:cover;display:block}
+  .camhint{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;
+    color:#fff;font-size:13px;text-shadow:0 1px 4px #000;pointer-events:none;padding:0 16px}
+  .focusring{position:absolute;width:74px;height:74px;margin:-37px 0 0 -37px;border:2px solid var(--amber);
+    border-radius:50%;pointer-events:none;opacity:0;transform:scale(1.4);transition:transform .25s,opacity .25s}
+  .focusring.on{opacity:1;transform:scale(1)}
+  .camzoom{display:none;align-items:center;gap:10px;padding:8px 18px;background:#000;color:#fff;font-size:13px}
+  .camzoom.show{display:flex}
+  .camzoom input{flex:1;accent-color:var(--amber)}
+  .cambar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:#000}
+  .camround{width:50px;height:50px;border-radius:50%;border:1px solid #444;background:#1a1a1a;color:#fff;font-size:20px;
+    display:flex;align-items:center;justify-content:center}
+  .camround.on{background:var(--amber);color:#1a1200;border-color:var(--amber)}
+  .camround.hidden{visibility:hidden}
+  .shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:var(--amber)}
+  .shutter:active{transform:scale(.94)}
+
+  .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);
+    opacity:0;background:#0c1426;border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:13.5px;
+    z-index:100;transition:.25s;max-width:90vw;text-align:center;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .top,.tabs,.toast,.toolbar,.del,.page:not(#page-report){display:none!important}
+    #page-report{display:block!important}
+    .rt th,.rt tfoot td{background:#ddd!important;color:#000!important}
+    .rt th,.rt td{border-color:#999;color:#000}
+    .grand{background:#fff;border-color:#999} .grow span,.sub{color:#444}
+    .pos,.neg,.c-blue,.c-amber,.c-green,.c-red,.dhead b{color:#000!important}
+  }
+</style>
 </head>
 <body>
-  <header class="app-header">
-    <div class="brand">
-      <div class="brand-badge">TS</div>
-      <div>
-        <div class="brand-title">Tech Spark</div>
-        <div class="brand-sub">Service &amp; Sales Tracker</div>
+
+<!-- Header -->
+<header class="top">
+  <div class="logo">TS</div>
+  <div class="ttl"><b>Tech Spark</b><small>Service &amp; Sales Tracker</small></div>
+  <button class="iconbtn" id="keyBtn" type="button" aria-label="Gemini API key">🔑<i class="dot" id="keyDot"></i></button>
+  <button class="iconbtn" id="newBtn" type="button" aria-label="New entry">＋</button>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ PAGE 1 : ADD ENTRY ============ -->
+  <section class="page active" id="page-entry">
+
+    <div class="cards">
+      <div class="card"><div class="l">Total Sales</div><div class="v c-blue" id="sumSales">0.00</div></div>
+      <div class="card"><div class="l">Total Cost</div><div class="v c-amber" id="sumCost">0.00</div></div>
+      <div class="card"><div class="l">Net Profit</div><div class="v c-green" id="sumProfit">0.00</div></div>
+      <div class="card"><div class="l">Total QTY</div><div class="v" id="sumQty">0</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="phead"><h2>Add Service / Sale</h2><span class="chip" id="chip">Ready</span></div>
+
+      <div class="scanbox">
+        <h3>AI Sticker / Report Scanner (A=0 .. J=9)</h3>
+        <p>Pick a photo from the gallery or take one with the camera, then tap AI Scan. Same product names merge automatically by adding QTY, Cost and Sales (no tax).</p>
+        <div class="row">
+          <button class="btn" type="button" id="liveCamBtn">📷 Live Camera</button>
+          <button class="btn" type="button" id="chooseBtn">🖼️ Choose Photo</button>
+          <button class="btn" type="button" id="phoneCamBtn">📱 Phone Camera</button>
+          <button class="btn scan" type="button" id="scanBtn" disabled>✨ AI Scan</button>
+        </div>
+        <!-- Choose Photo: NO capture attribute → gallery / file picker opens -->
+        <input class="sr-only" type="file" id="filePick" accept="image/*" tabindex="-1">
+        <!-- Phone Camera: opens the phone's own camera app -->
+        <input class="sr-only" type="file" id="camPick" accept="image/*" capture="environment" tabindex="-1">
+        <div class="preview" id="preview">
+          <img id="previewImg" alt="Selected photo">
+          <div class="status" id="scanStatus"></div>
+        </div>
+        <div class="results" id="scanResults"></div>
+      </div>
+
+      <form id="entryForm" autocomplete="off">
+        <label for="fName" style="margin-top:0">Product / Service *</label>
+        <input class="f" type="text" id="fName" placeholder="e.g. HONOR 90 LITE LCD 2" required>
+
+        <label for="fDept">Department / Type</label>
+        <input class="f" type="text" id="fDept" list="deptList" value="SERVICE" placeholder="e.g. SERVICE">
+        <datalist id="deptList">
+          <option value="SERVICE"><option value="SPARE PARTS"><option value="ACCESSORIES">
+          <option value="MOBILE SALES"><option value="SOFTWARE"><option value="OTHER">
+        </datalist>
+
+        <label for="fQty">QTY *</label>
+        <input class="f" type="number" id="fQty" min="1" step="1" value="1" inputmode="numeric">
+
+        <label for="fCode">Cost Code — letters A–J, or 02 / 03</label>
+        <input class="f" type="text" id="fCode" maxlength="10" placeholder="e.g. BCE" autocapitalize="characters" autocomplete="off" spellcheck="false">
+        <div class="qc">
+          <button type="button" class="qchip on" data-code="">Normal</button>
+          <button type="button" class="qchip" data-code="02">02 · Zero cost</button>
+          <button type="button" class="qchip" data-code="03">03 · 1 AED cost</button>
+        </div>
+        <div class="hint" id="codeHint"></div>
+
+        <div class="two">
+          <div>
+            <label for="fCost">Cost *</label>
+            <input class="f" type="number" id="fCost" min="0" step="any" placeholder="0.00" inputmode="decimal">
+          </div>
+          <div>
+            <label for="fSales">Sales *</label>
+            <input class="f" type="number" id="fSales" min="0" step="any" placeholder="0.00" inputmode="decimal">
+          </div>
+        </div>
+
+        <label>Profit (auto)</label>
+        <div class="profit" id="fProfit">0.00</div>
+
+        <label for="fNote">Customer / Device Note</label>
+        <input class="f" type="text" id="fNote" placeholder="Optional note">
+
+        <label for="fDate">Date</label>
+        <input class="f" type="date" id="fDate">
+
+        <div class="actions">
+          <button type="submit" class="btn save">✓ Save Entry</button>
+          <button type="button" class="btn" id="clearForm">Clear</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ PAGE 2 : REPORT ============ -->
+  <section class="page" id="page-report">
+    <div class="toolbar">
+      <input class="f" type="search" id="search" placeholder="Search product, department, note, date…">
+    </div>
+    <div class="muted" id="countInfo" style="font-size:13px;margin-bottom:10px"></div>
+    <div id="reportList"></div>
+    <div id="grand"></div>
+  </section>
+
+  <!-- ============ PAGE 3 : EXPORT ============ -->
+  <section class="page" id="page-export">
+    <div class="panel">
+      <div class="phead"><h2>Export &amp; Backup</h2><span class="chip" id="expCount">0 rows</span></div>
+      <div class="xlist">
+        <div class="xitem">
+          <div><b>CSV file</b><small>Opens in Excel / Google Sheets</small></div>
+          <button class="btn blue" type="button" id="csvBtn">⬇️ Download</button>
+        </div>
+        <div class="xitem">
+          <div><b>Print / Save as PDF</b><small>Prints the Report page</small></div>
+          <button class="btn" type="button" id="printBtn">🖨️ Print</button>
+        </div>
+        <div class="xitem">
+          <div><b>Backup (JSON)</b><small>Keep a copy before uninstalling the app</small></div>
+          <button class="btn" type="button" id="backupBtn">💾 Backup</button>
+        </div>
+        <div class="xitem">
+          <div><b>Restore backup</b><small>Replaces current entries</small></div>
+          <button class="btn" type="button" id="restoreBtn">📂 Restore</button>
+        </div>
+        <input class="sr-only" type="file" id="restoreFile" accept=".json,application/json" tabindex="-1">
+        <div class="xitem">
+          <div><b>Clear all entries</b><small>Cannot be undone</small></div>
+          <button class="btn danger" type="button" id="clearBtn">🗑️ Clear All</button>
+        </div>
       </div>
     </div>
-    <div class="header-actions">
-      <button type="button" id="openKeyModalBtn" class="icon-btn" title="Gemini API Key">🔑</button>
-      <button type="button" id="quickAddBtn" class="icon-btn" title="Add Record">＋</button>
+  </section>
+</main>
+
+<!-- Bottom bar (appears once; hidden while the keyboard is open) -->
+<nav class="tabs" id="tabs" aria-label="Pages">
+  <button type="button" class="tab active" data-page="entry"><span class="ti">＋</span><span>Add Entry</span></button>
+  <button type="button" class="tab" data-page="report"><span class="ti">📋</span><span>Report</span></button>
+  <button type="button" class="tab" data-page="export"><span class="ti">📊</span><span>Export</span></button>
+</nav>
+
+<!-- API key modal -->
+<div class="modal" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyTitle">
+  <div class="sheet">
+    <h3 id="keyTitle">🔑 Gemini API Key</h3>
+    <p>Paste your Gemini API key. It is saved only in this browser (localStorage). It is never written into the source code and is sent only to Google's Gemini API.</p>
+    <div class="keyline">
+      <input class="f" type="password" id="keyInput" placeholder="Paste API key here" autocomplete="off" spellcheck="false">
+      <button type="button" class="btn" id="keyToggle">Show</button>
     </div>
-  </header>
-
-  <main class="container">
-    <section class="stats-grid" aria-label="Summary Statistics">
-      <div class="stat-card">
-        <div class="stat-label">Total Sales</div>
-        <div id="statSales" class="stat-value blue">0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Cost</div>
-        <div id="statCost" class="stat-value amber">0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Net Profit</div>
-        <div id="statProfit" class="stat-value green">0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total QTY</div>
-        <div id="statQty" class="stat-value">0</div>
-      </div>
-    </section>
-
-    <section id="tab-add" class="tab-pane active">
-      <div class="card">
-        <h2 class="card-title">
-          <span>Add Service / Sale</span>
-          <span id="activeModelBadge" class="chip">Ready</span>
-        </h2>
-
-        <div class="scan-box">
-          <label style="margin-bottom: 4px; color: #7dd3fc;">AI Sticker / Report Scanner (A=0 .. J=9)</label>
-          <div class="cipher-help">Pick a photo/file from gallery or camera. Same product names merge automatically by adding QTY and Cost (no tax).</div>
-
-          <div class="scan-actions">
-            <button type="button" id="toggleCameraBtn" class="btn btn-secondary btn-sm">📷 Live Camera</button>
-            <label for="photoInput" class="btn btn-secondary btn-sm" style="margin: 0; cursor: pointer;">🖼️ Choose Photo</label>
-            <input id="photoInput" type="file" accept="image/*" style="display: none;" />
-            <button type="button" id="runScanBtn" class="btn btn-primary btn-sm" disabled>✨ AI Scan</button>
-          </div>
-
-          <div id="cameraWrap" class="camera-wrap">
-            <video id="cameraVideo" autoplay playsinline muted></video>
-            <div style="padding: 8px; display: flex; gap: 8px; justify-content: flex-end; background: #0f172a;">
-              <button type="button" id="capturePhotoBtn" class="btn btn-success btn-sm">📸 Capture</button>
-              <button type="button" id="stopCameraBtn" class="btn btn-danger btn-sm">✕ Close</button>
-            </div>
-          </div>
-
-          <img id="previewImg" class="preview-img" alt="Selected sticker or report preview" />
-          <div id="scanStatus" class="status-banner info" style="display: none;"></div>
-        </div>
-
-        <form id="recordForm" class="form-grid">
-          <div class="form-grid two-col">
-            <div>
-              <label for="productName">Product / Service *</label>
-              <input id="productName" type="text" placeholder="e.g. HONOR 90 LITE LCD 2" required />
-            </div>
-            <div>
-              <label for="category">Department / Type</label>
-              <select id="category">
-                <option value="SERVICE">SERVICE</option>
-                <option value="SPARE SALE">SPARE SALE</option>
-                <option value="ACCESSORY">ACCESSORY</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-grid four-col">
-            <div>
-              <label for="qtyInput">QTY *</label>
-              <input id="qtyInput" type="number" step="0.01" min="0.01" value="1" required />
-            </div>
-            <div>
-              <label for="costCode">Cost Code (A=0..J=9)</label>
-              <input id="costCode" type="text" placeholder="e.g. BCE" autocomplete="off" />
-              <div id="decodedCostPill" class="decoded-pill" style="display: none;"></div>
-            </div>
-            <div>
-              <label for="costPrice">Cost *</label>
-              <input id="costPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
-            </div>
-            <div>
-              <label for="sellPrice">Sales *</label>
-              <input id="sellPrice" type="number" step="0.01" min="0" placeholder="0.00" required />
-            </div>
-          </div>
-
-          <div class="form-grid two-col">
-            <div>
-              <label for="customerNote">Customer / Device Note</label>
-              <input id="customerNote" type="text" placeholder="Optional note" />
-            </div>
-            <div>
-              <label for="recordDate">Date</label>
-              <input id="recordDate" type="date" required />
-            </div>
-          </div>
-
-          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px;">
-            <button type="submit" class="btn btn-success" style="flex: 1; min-width: 160px;">✓ Save Entry</button>
-            <button type="button" id="clearFormBtn" class="btn btn-secondary">Clear</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section id="tab-records" class="tab-pane">
-      <div class="card">
-        <div class="card-title">
-          <span>Consolidated Product Report (No Tax)</span>
-          <input id="searchInput" type="search" placeholder="Search product..." style="max-width: 210px; padding: 7px 10px; font-size: 13px;" />
-        </div>
-        <div id="recordsList"></div>
-      </div>
-    </section>
-
-    <section id="tab-reports" class="tab-pane">
-      <div class="card">
-        <h2 class="card-title">Reports &amp; Export</h2>
-        <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
-          Same product entries are combined with summed QTY, Cost, and Sales (tax excluded). Download CSV for Excel or Google Sheets.
-        </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-          <button type="button" id="exportCsvBtn" class="btn btn-primary">⬇ Download CSV</button>
-          <button type="button" id="resetAllBtn" class="btn btn-danger">🗑 Clear All Data</button>
-        </div>
-        <div id="reportSummaryBox" class="status-banner info" style="margin-top: 14px;"></div>
-      </div>
-    </section>
-  </main>
-
-  <nav class="bottom-nav" aria-label="Main Navigation">
-    <button type="button" class="nav-btn active" data-tab="tab-add">
-      <span>➕</span>
-      <span>Add Entry</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="tab-records">
-      <span>📋</span>
-      <span>Report</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="tab-reports">
-      <span>📊</span>
-      <span>Export</span>
-    </button>
-  </nav>
-
-  <div id="keyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
-    <div class="modal-card">
-      <h3 id="keyModalTitle" style="margin: 0 0 8px; font-size: 17px;">Gemini API Key Settings</h3>
-      <p style="margin: 0 0 12px; font-size: 13px; color: var(--muted);">
-        Saved locally in your browser only. Automatic fallback tests available Gemini vision models if one fails.
-      </p>
-      <label for="apiKeyInput">Gemini API Key</label>
-      <input id="apiKeyInput" type="password" placeholder="Paste Gemini API key" autocomplete="off" />
-      <div style="margin-top: 8px; display: flex; align-items: center; gap: 8px;">
-        <input id="showKeyCheckbox" type="checkbox" style="width: auto;" />
-        <label for="showKeyCheckbox" style="margin: 0; font-weight: 400; cursor: pointer;">Show API key</label>
-      </div>
-      <div class="modal-actions">
-        <button type="button" id="closeKeyModalBtn" class="btn btn-secondary btn-sm">Cancel</button>
-        <button type="button" id="saveKeyBtn" class="btn btn-primary btn-sm">Save Key</button>
-      </div>
+    <div class="status" id="keyInfo" style="margin-top:8px"></div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="keyRemove">Remove</button>
+      <button type="button" class="btn" id="keyCancel">Close</button>
+      <button type="button" class="btn blue" id="keySave">Save Key</button>
     </div>
   </div>
-Build a complete, single-file HTML/CSS/JS web app named "Tech Spark — Service & Sales Tracker" for mobile service and spare sales, designed to be hosted safely on GitHub Pages without hardcoding any API key in the code.
+</div>
 
-Include these exact requirements:
-1. Security & API Key:
-   - Leave DEFAULT_API_KEY empty ('') in source code so GitHub secret scanning never blocks commits.
-   - Provide a top-bar key modal where the user can paste and save their Gemini API key locally in the browser (localStorage), with a toggle to show/hide the key.
-   - Support Gemini vision scanning with automatic fallback across candidate models/versions and auth modes, while decoding cost cipher letters (A=0, B=1, C=2, D=3, E=4, F=5, G=6, H=7, I=8, J=9).
+<!-- In-app live camera -->
+<div class="cam" id="cam" role="dialog" aria-modal="true" aria-label="Live camera">
+  <div class="camstage" id="camStage">
+    <video id="camVideo" playsinline autoplay muted></video>
+    <div class="camhint">Tap the tag on screen to focus</div>
+    <div class="focusring" id="focusRing"></div>
+  </div>
+  <div class="camzoom" id="camZoomRow">
+    <span>🔍</span><input type="range" id="camZoom" min="1" max="1" step="0.1" value="1"><span id="camZoomVal">1x</span>
+  </div>
+  <div class="cambar">
+    <button type="button" class="camround" id="camClose" aria-label="Close camera">✕</button>
+    <button type="button" class="shutter" id="camShutter" aria-label="Take photo"></button>
+    <button type="button" class="camround hidden" id="camTorch" aria-label="Flash light">🔦</button>
+  </div>
+</div>
 
-2. Choose Photo / File Picker:
-   - On the "Choose Photo" file input, do NOT force capture="environment" so tapping Choose Photo opens the gallery / file picker properly on mobile and desktop browsers. Also keep a separate Live Camera capture option.
+<div class="toast" id="toast"></div>
 
-3. Consolidated Report (No Tax):
-   - Completely remove/ignore tax fields and tax columns.
-   - Track Product/Service, Department/Type, QTY, Cost, Sales, Profit, Date, and Note, plus top summary cards (Total Sales, Total Cost, Net Profit, Total QTY).
-   - When the same product name is entered again (case-insensitive, ignoring extra spaces), automatically merge/group it into the existing product row by summing QTY, Cost, and Sales instead of creating duplicate rows.
-   - Display the merged entries in a clean report table with search, delete, CSV export, and clear-all functionality, persisted in localStorage.
+<script>
+(function(){
+  'use strict';
 
-Output the complete, working single-file index.html code cleanly without cutting off any parts.
+  /* ================= CONFIG ================= */
+  // Keep this EMPTY. The key is pasted in the 🔑 modal and stored in localStorage only.
+  const DEFAULT_API_KEY = '';
+
+  const LS_RECORDS = 'techspark_tracker_records_v2';
+  const LS_APIKEY  = 'techspark_gemini_api_key';
+
+  // Models / API versions / auth modes are tried in order until one answers.
+  const MODELS   = ['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash','gemini-2.5-flash-lite','gemini-1.5-flash'];
+  const VERSIONS = ['v1beta','v1'];
+  const AUTHS    = ['header','query'];
+
+  // Cost cipher: A=0 B=1 C=2 D=3 E=4 F=5 G=6 H=7 I=8 J=9
+  const CIPHER = {A:0,B:1,C:2,D:3,E:4,F:5,G:6,H:7,I:8,J:9};
+
+  /* ================= HELPERS ================= */
+  const $ = id => document.getElementById(id);
+  const num = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+  const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
+  const fmt2 = n => (Number(n) || 0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const fmt0 = n => (Number(n) || 0).toLocaleString('en-US',{maximumFractionDigits:2});
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const cleanName = s => String(s || '').trim().replace(/\s+/g,' ');
+  const normKey = s => cleanName(s).toLowerCase();
+  const deptOf = r => (cleanName(r.dept) || 'UNCATEGORIZED').toUpperCase();
+  const todayStr = () => { const d = new Date(), p = x => String(x).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); };
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+
+  let toastTimer;
+  function toast(msg){
+    const t = $('toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function decodeCipher(str){
+    let out = '';
+    for(const ch of String(str || '').toUpperCase()){
+      if(ch in CIPHER) out += CIPHER[ch];
+      else if(ch === '.') out += '.';
+    }
+    if(!out || out === '.') return null;
+    const n = parseFloat(out);
+    return isFinite(n) ? n : null;
+  }
+
+  function download(name, blob){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  /* ================= STORAGE ================= */
+  function getApiKey(){
+    try{ return (localStorage.getItem(LS_APIKEY) || DEFAULT_API_KEY || '').trim(); }
+    catch(e){ return (DEFAULT_API_KEY || '').trim(); }
+  }
+  function normRec(r){
+    if(!r || typeof r !== 'object') return null;
+    const name = cleanName(r.name);
+    if(!name) return null;
+    return {
+      id: r.id || uid(), name, dept: cleanName(r.dept),
+      qty: num(r.qty), cost: num(r.cost), sales: num(r.sales),
+      date: r.date || todayStr(), note: String(r.note || ''),
+      inv: Math.max(1, Math.round(num(r.inv)) || 1)
+    };
+  }
+  function loadRecords(){
+    try{
+      const raw = JSON.parse(localStorage.getItem(LS_RECORDS) || '[]');
+      return Array.isArray(raw) ? raw.map(normRec).filter(Boolean) : [];
+    }catch(e){ return []; }
+  }
+  let records = loadRecords();
+  function saveRecords(){
+    try{ localStorage.setItem(LS_RECORDS, JSON.stringify(records)); }
+    catch(e){ toast('Could not save (storage full or blocked)'); }
+  }
+
+  /* ================= MERGE ================= */
+  function addOrMerge(e){
+    const found = records.find(r => normKey(r.name) === normKey(e.name));
+    if(found){
+      found.qty += e.qty; found.cost += e.cost; found.sales += e.sales;
+      found.inv = (found.inv || 1) + 1;
+      if(!found.dept && e.dept) found.dept = e.dept;
+      if(e.date && e.date > found.date) found.date = e.date;
+      if(e.note){
+        const parts = found.note ? found.note.split(' | ') : [];
+        if(parts.indexOf(e.note) === -1) parts.push(e.note);
+        found.note = parts.join(' | ');
+      }
+      return {merged:true, row:found};
+    }
+    const row = {id:uid(), name:cleanName(e.name), dept:cleanName(e.dept), qty:e.qty, cost:e.cost,
+      sales:e.sales, date:e.date || todayStr(), note:e.note || '', inv:1};
+    records.push(row);
+    return {merged:false, row};
+  }
+
+  function totals(list){
+    const t = {qty:0, cost:0, sales:0, inv:0};
+    list.forEach(r => { t.qty += r.qty; t.cost += r.cost; t.sales += r.sales; t.inv += r.inv; });
+    t.profit = t.sales - t.cost;
+    return t;
+  }
+
+  /* ================= PAGES / NAV ================= */
+  function showPage(name){
+    ['entry','report','export'].forEach(p => $('page-' + p).classList.toggle('active', p === name));
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-page') === name));
+    if(name === 'report') renderReport();
+    if(name === 'export') renderExport();
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => showPage(b.getAttribute('data-page'))));
+  $('newBtn').addEventListener('click', () => { showPage('entry'); resetForm(); $('fName').focus(); });
+
+  // Hide the bottom bar while a text field is focused (keyboard open)
+  const TEXTY = 'input:not([type=file]):not([type=range]):not([type=checkbox]),textarea,select';
+  document.addEventListener('focusin', e => { if(e.target.matches && e.target.matches(TEXTY)) document.body.classList.add('kb'); });
+  document.addEventListener('focusout', () => setTimeout(() => {
+    const a = document.activeElement;
+    if(!a || !a.matches || !a.matches(TEXTY)) document.body.classList.remove('kb');
+  }, 60));
+
+  /* ================= RENDER ================= */
+  function renderCards(){
+    const t = totals(records);
+    $('sumSales').textContent = fmt2(t.sales);
+    $('sumCost').textContent = fmt2(t.cost);
+    $('sumQty').textContent = fmt0(t.qty);
+    const p = $('sumProfit'); p.textContent = fmt2(t.profit);
+    p.className = 'v ' + (t.profit < 0 ? 'c-red' : 'c-green');
+  }
+
+  function renderReport(){
+    const q = $('search').value.trim().toLowerCase();
+    const list = records.filter(r => !q || (r.name+' '+r.dept+' '+r.note+' '+r.date).toLowerCase().indexOf(q) !== -1);
+    $('countInfo').textContent = records.length ? 'Showing ' + list.length + ' of ' + records.length + ' product rows' : '';
+
+    if(!list.length){
+      $('reportList').innerHTML = '<div class="panel empty">' +
+        (records.length ? 'No matching entries.' : 'No entries yet. Add your first entry from the Add Entry page.') + '</div>';
+      $('grand').innerHTML = '';
+      return;
+    }
+
+    const groups = {};
+    list.forEach(r => { const k = deptOf(r); (groups[k] = groups[k] || []).push(r); });
+
+    $('reportList').innerHTML = Object.keys(groups).sort().map(d => {
+      const rows = groups[d].slice().sort((a,b) => a.name.localeCompare(b.name));
+      const t = totals(rows);
+      const trs = rows.map((r,i) => {
+        const p = r.sales - r.cost;
+        const sub = [r.date, r.note].filter(Boolean).join(' · ');
+        return '<tr><td class="c-si">'+(i+1)+'</td>' +
+          '<td><b>'+esc(r.name)+'</b><div class="sub">'+esc(sub)+'<span class="invsub">'+(sub ? ' · ' : '')+'Inv '+fmt0(r.inv)+'</span></div></td>' +
+          '<td class="n c-inv">'+fmt0(r.inv)+'</td><td class="n">'+fmt0(r.qty)+'</td>' +
+          '<td class="n">'+fmt2(r.cost)+'</td><td class="n">'+fmt2(r.sales)+'</td>' +
+          '<td class="n '+(p<0?'neg':'pos')+'">'+fmt2(p)+'</td>' +
+          '<td><button class="del" type="button" data-del="'+esc(r.id)+'" aria-label="Delete">✕</button></td></tr>';
+      }).join('');
+      return '<div class="dept"><div class="dhead">Department <b>'+esc(d)+'</b></div><div class="stitle">Sale</div>' +
+        '<div class="tw"><table class="rt"><thead><tr><th class="c-si">SI</th><th>Product</th>' +
+        '<th class="n c-inv" title="No Invoices">Inv.</th><th class="n" title="Total QTY">QTY</th>' +
+        '<th class="n" title="Net Cost">Cost</th><th class="n" title="Net Sales">Sales</th><th class="n">Profit</th><th></th></tr></thead>' +
+        '<tbody>'+trs+'</tbody>' +
+        '<tfoot><tr><td class="c-si"></td><td>Total</td><td class="n c-inv">'+fmt0(t.inv)+'</td><td class="n">'+fmt0(t.qty)+'</td>' +
+        '<td class="n">'+fmt2(t.cost)+'</td><td class="n">'+fmt2(t.sales)+'</td><td class="n">'+fmt2(t.profit)+'</td><td></td></tr></tfoot>' +
+        '</table></div></div>';
+    }).join('');
+
+    const g = totals(list);
+    $('grand').innerHTML = '<div class="grand"><h3>Grand Total' + (q ? ' (filtered)' : '') + '</h3>' +
+      '<div class="grow"><span>Total Sales</span><b class="c-blue">'+fmt2(g.sales)+'</b></div>' +
+      '<div class="grow"><span>Total Cost</span><b class="c-amber">'+fmt2(g.cost)+'</b></div>' +
+      '<div class="grow big"><span>Total Profit</span><b class="'+(g.profit<0?'c-red':'c-green')+'">'+fmt2(g.profit)+'</b></div>' +
+      '<div class="grow"><span>Total QTY</span><b>'+fmt0(g.qty)+'</b></div></div>';
+  }
+
+  function renderExport(){ $('expCount').textContent = records.length + (records.length === 1 ? ' row' : ' rows'); }
+  function render(){ renderCards(); renderReport(); renderExport(); }
+
+  $('search').addEventListener('input', renderReport);
+  $('reportList').addEventListener('click', ev => {
+    const b = ev.target.closest('[data-del]'); if(!b) return;
+    const id = b.getAttribute('data-del');
+    const r = records.find(x => x.id === id); if(!r) return;
+    if(confirm('Delete "' + r.name + '" ?')){
+      records = records.filter(x => x.id !== id);
+      saveRecords(); render(); toast('Deleted');
+    }
+  });
+
+  /* ================= ENTRY FORM + COST CODES ================= */
+  // 02 = zero-cost service (full profit) · 03 = 1 AED cost per QTY · letters A–J = cost cipher (per unit)
+  function codeInfo(){
+    const v = $('fCode').value.trim().toUpperCase();
+    if(v === '02') return {type:'02', unit:0};
+    if(v === '03') return {type:'03', unit:1};
+    if(/^[A-J][A-J.]*$/.test(v)){
+      const u = decodeCipher(v);
+      if(u != null) return {type:'cipher', unit:u, code:v};
+    }
+    return null;
+  }
+  function qtyVal(){ return Math.max(1, Math.round(num($('fQty').value) || 1)); }
+
+  function applyCode(){
+    const info = codeInfo(), qty = qtyVal();
+    const chips = document.querySelectorAll('.qchip');
+    chips.forEach(b => b.classList.toggle('on', (b.getAttribute('data-code') || '') === (info && info.type !== 'cipher' ? info.type : (info ? '__cipher__' : ''))));
+    if(info){
+      const total = round2(info.unit * qty);
+      $('fCost').value = total; $('fCost').readOnly = true;
+      $('codeHint').textContent =
+        info.type === '02' ? '02 → Zero-cost service: Cost = 0, full PROFIT' :
+        info.type === '03' ? '03 → 1 AED cost per QTY: 1 × ' + qty + ' = ' + fmt2(total) :
+        info.code + ' → ' + fmt0(info.unit) + ' per unit × ' + qty + ' = ' + fmt2(total);
+    }else{
+      $('fCost').readOnly = false; $('codeHint').textContent = '';
+    }
+    updateProfit();
+  }
+  function setCodeValue(v){ $('fCode').value = v || ''; applyCode(); }
+  function updateProfit(){
+    const p = num($('fSales').value) - num($('fCost').value);
+    const el = $('fProfit'); el.textContent = fmt2(p);
+    el.className = 'profit ' + (p < 0 ? 'c-red' : p > 0 ? 'c-green' : '');
+  }
+  function resetForm(){
+    $('fName').value = ''; $('fDept').value = 'SERVICE'; $('fQty').value = '1';
+    $('fCost').value = ''; $('fSales').value = ''; $('fNote').value = '';
+    $('fDate').value = todayStr(); setCodeValue('');
+  }
+
+  $('fCode').addEventListener('input', e => {
+    e.target.value = e.target.value.toUpperCase().replace(/[^A-J0-9.]/g, '');
+    applyCode();
+  });
+  document.querySelectorAll('.qchip').forEach(b => b.addEventListener('click', () => setCodeValue(b.getAttribute('data-code') || '')));
+  $('fQty').addEventListener('input', applyCode);
+  $('fCost').addEventListener('input', updateProfit);
+  $('fSales').addEventListener('input', updateProfit);
+  $('clearForm').addEventListener('click', resetForm);
+
+  $('entryForm').addEventListener('submit', ev => {
+    ev.preventDefault();
+    const name = cleanName($('fName').value);
+    if(!name){ toast('Enter product / service name'); $('fName').focus(); return; }
+    const qty = qtyVal(), info = codeInfo();
+    const res = addOrMerge({
+      name, dept: cleanName($('fDept').value) || 'SERVICE', qty,
+      cost: info ? round2(info.unit * qty) : Math.max(0, num($('fCost').value)),
+      sales: Math.max(0, num($('fSales').value)),
+      date: $('fDate').value || todayStr(), note: $('fNote').value.trim()
+    });
+    saveRecords(); render();
+    toast(res.merged ? 'Merged into existing: ' + res.row.name : 'Entry saved');
+    const dept = $('fDept').value;
+    resetForm(); $('fDept').value = dept;
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  });
+
+  /* ================= EXPORT PAGE ================= */
+  $('csvBtn').addEventListener('click', () => {
+    if(!records.length){ toast('No data to export'); return; }
+    const q = v => '"' + String(v == null ? '' : v).replace(/"/g,'""') + '"';
+    const rows = [['Department','Product/Service','No Invoices','Total QTY','Net Cost','Net Sales','Profit','Date','Note']];
+    records.slice().sort((a,b) => deptOf(a).localeCompare(deptOf(b)) || a.name.localeCompare(b.name))
+      .forEach(r => rows.push([deptOf(r), r.name, r.inv, r.qty, round2(r.cost), round2(r.sales), round2(r.sales - r.cost), r.date, r.note]));
+    const t = totals(records);
+    rows.push(['TOTAL','',t.inv,t.qty,round2(t.cost),round2(t.sales),round2(t.profit),'','']);
+    download('tech-spark-report-' + todayStr() + '.csv',
+      new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], {type:'text/csv;charset=utf-8'}));
+    toast('CSV downloaded');
+  });
+  $('printBtn').addEventListener('click', () => {
+    if(!records.length){ toast('No data to print'); return; }
+    showPage('report'); setTimeout(() => window.print(), 250);
+  });
+  $('backupBtn').addEventListener('click', () => {
+    if(!records.length){ toast('Nothing to back up'); return; }
+    download('tech-spark-backup-' + todayStr() + '.json',
+      new Blob([JSON.stringify({app:'tech-spark', version:2, records}, null, 2)], {type:'application/json'}));
+    toast('Backup downloaded');
+  });
+  $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+  $('restoreFile').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if(!f) return;
+    const fr = new FileReader();
+    fr.onload = () => {
+      try{
+        const data = JSON.parse(fr.result);
+        const arr = (Array.isArray(data) ? data : data.records);
+        const list = (arr || []).map(normRec).filter(Boolean);
+        if(!list.length){ toast('No valid entries in that file'); return; }
+        if(confirm('Replace ' + records.length + ' current entries with ' + list.length + ' from the backup?')){
+          records = list; saveRecords(); render(); toast('Backup restored');
+        }
+      }catch(err){ toast('That file is not a valid backup'); }
+    };
+    fr.onerror = () => toast('Could not read the file');
+    fr.readAsText(f);
+  });
+  $('clearBtn').addEventListener('click', () => {
+    if(!records.length){ toast('Nothing to clear'); return; }
+    if(confirm('Delete ALL entries? This cannot be undone.')){
+      records = []; saveRecords(); render(); toast('All entries cleared');
+    }
+  });
+
+  /* ================= API KEY MODAL ================= */
+  function refreshKeyUI(){ $('keyDot').classList.toggle('on', !!getApiKey()); }
+  function openKeyModal(){
+    let saved = ''; try{ saved = localStorage.getItem(LS_APIKEY) || ''; }catch(e){}
+    $('keyInput').value = saved; $('keyInput').type = 'password'; $('keyToggle').textContent = 'Show';
+    $('keyInfo').className = 'status';
+    $('keyInfo').textContent = saved ? 'A key is saved in this browser.' : 'No key saved yet.';
+    $('keyModal').classList.add('show');
+  }
+  function closeKeyModal(){ $('keyModal').classList.remove('show'); }
+  $('keyBtn').addEventListener('click', openKeyModal);
+  $('keyCancel').addEventListener('click', closeKeyModal);
+  $('keyModal').addEventListener('click', e => { if(e.target === $('keyModal')) closeKeyModal(); });
+  $('keyToggle').addEventListener('click', () => {
+    const i = $('keyInput'), show = i.type === 'password';
+    i.type = show ? 'text' : 'password'; $('keyToggle').textContent = show ? 'Hide' : 'Show';
+  });
+  $('keySave').addEventListener('click', () => {
+    const v = $('keyInput').value.trim();
+    if(!v){ $('keyInfo').className = 'status err'; $('keyInfo').textContent = 'Paste a key first.'; return; }
+    try{ localStorage.setItem(LS_APIKEY, v); }
+    catch(e){ $('keyInfo').className = 'status err'; $('keyInfo').textContent = 'Browser blocked saving.'; return; }
+    refreshKeyUI(); closeKeyModal(); toast('API key saved in this browser');
+  });
+  $('keyRemove').addEventListener('click', () => {
+    try{ localStorage.removeItem(LS_APIKEY); }catch(e){}
+    $('keyInput').value = ''; refreshKeyUI();
+    $('keyInfo').className = 'status'; $('keyInfo').textContent = 'Key removed.';
+    toast('API key removed');
+  });
+
+  /* ================= PHOTO HANDLING ================= */
+  let pending = null;   // {mime, data, preview}
+  let scanItems = [];
+
+  function readAsDataURL(file){
+    return new Promise((res, rej) => {
+      const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => rej(fr.error); fr.readAsDataURL(file);
+    });
+  }
+  async function prepareImage(file){
+    const url = URL.createObjectURL(file);
+    try{
+      const img = await new Promise((res, rej) => {
+        const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('decode')); im.src = url;
+      });
+      const MAX = 2000, scale = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      const d = c.toDataURL('image/jpeg', 0.88);
+      return {mime:'image/jpeg', data:d.split(',')[1], preview:d};
+    }catch(e){
+      const d = await readAsDataURL(file);
+      return {mime:file.type || 'image/jpeg', data:d.split(',')[1], preview:d};
+    }finally{ URL.revokeObjectURL(url); }
+  }
+
+  function setChip(text, cls){ const c = $('chip'); c.textContent = text; c.className = 'chip' + (cls ? ' ' + cls : ''); }
+  function setStatus(msg, cls){ const s = $('scanStatus'); s.textContent = msg; s.className = 'status' + (cls ? ' ' + cls : ''); }
+
+  async function loadPhoto(file){
+    if(!file) return;
+    pending = null; scanItems = []; renderScanResults(); $('scanBtn').disabled = true;
+    $('preview').classList.add('show'); setStatus('Preparing photo…'); setChip('Loading', 'busy');
+    try{ pending = await prepareImage(file); }
+    catch(e){ setStatus('Could not read this photo.', 'err'); setChip('Error', 'err'); return; }
+    $('previewImg').src = pending.preview;
+    $('scanBtn').disabled = false;
+    setStatus('Photo ready. Tap ✨ AI Scan.'); setChip('Photo ready', 'ok');
+  }
+
+  $('chooseBtn').addEventListener('click', () => $('filePick').click());
+  $('phoneCamBtn').addEventListener('click', () => $('camPick').click());
+  ['filePick','camPick'].forEach(id => $(id).addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ''; loadPhoto(f);
+  }));
+
+  /* ================= GEMINI VISION ================= */
+  const PROMPT =
+    'You are reading a photo from a mobile phone shop: a price tag / sticker, a spare-part label, a bill, or a POS report on a screen. ' +
+    'Extract every distinct product or service you can read. Respond with ONLY valid JSON (no markdown) in this shape:\n' +
+    '{"items":[{"name":"string","department":"string (e.g. SERVICE, SPARE PARTS, ACCESSORIES, MOBILE SALES)","qty":number,' +
+    '"cost_cipher":"letters A-J exactly as written on the tag, or empty string","unit_cost":number or null,"total_cost":number or null,' +
+    '"unit_sales":number or null,"total_sales":number or null}]}\n' +
+    'Rules: The shop writes the cost price as a cipher of letters where A=0,B=1,C=2,D=3,E=4,F=5,G=6,H=7,I=8,J=9. ' +
+    'Copy those letters EXACTLY into cost_cipher and do NOT decode them yourself. ' +
+    'On a price tag give unit_cost (only if a normal number is printed) and unit_sales (the selling price). ' +
+    'On a report/bill with total columns (Net Cost, Net Sales, Total QTY) give total_cost and total_sales for that row instead. ' +
+    'If qty is not visible use 1. Do not invent values; use null when unreadable. If nothing readable is found return {"items":[]}.';
+
+  function buildRequest(model, version, auth, key, mime, b64){
+    let url = 'https://generativelanguage.googleapis.com/' + version + '/models/' + model + ':generateContent';
+    const headers = {'Content-Type':'application/json'};
+    if(auth === 'header') headers['x-goog-api-key'] = key; else url += '?key=' + encodeURIComponent(key);
+    const body = JSON.stringify({
+      contents:[{role:'user', parts:[{text:PROMPT},{inline_data:{mime_type:mime, data:b64}}]}],
+      generationConfig:{temperature:0}
+    });
+    return {url, init:{method:'POST', headers, body}};
+  }
+  function extractJson(text){
+    if(!text) return null;
+    const t = text.replace(/```json|```/gi, '').trim();
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if(a === -1 || b === -1) return null;
+    try{ return JSON.parse(t.slice(a, b + 1)); }catch(e){ return null; }
+  }
+
+  async function geminiScan(mime, b64, onProgress){
+    const key = getApiKey();
+    if(!key) throw new Error('NO_KEY');
+    const log = [];
+    for(const model of MODELS){
+      for(const version of VERSIONS){
+        let skipQuery = false;
+        for(const auth of AUTHS){
+          if(auth === 'query' && skipQuery) continue;
+          onProgress('Trying ' + model + ' (' + version + ', ' + auth + ' key)…');
+          const tag = model + ' ' + version + '/' + auth;
+          const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 40000);
+          let resp, data;
+          try{
+            const rq = buildRequest(model, version, auth, key, mime, b64);
+            rq.init.signal = ctl.signal;
+            resp = await fetch(rq.url, rq.init);
+            data = await resp.json().catch(() => ({}));
+          }catch(e){
+            log.push(tag + ': ' + (e.name === 'AbortError' ? 'timed out' : 'network error')); continue;
+          }finally{ clearTimeout(timer); }
+
+          if(resp.ok){
+            const cand = data.candidates && data.candidates[0];
+            const text = cand && cand.content && cand.content.parts ? cand.content.parts.map(p => p.text || '').join('') : '';
+            const parsed = extractJson(text);
+            if(parsed) return {parsed, model, version, auth};
+            log.push(tag + ': ' + ((data.promptFeedback && data.promptFeedback.blockReason) ? 'blocked (' + data.promptFeedback.blockReason + ')' : 'no readable JSON'));
+            continue;
+          }
+          const msg = (data.error && data.error.message) || ('HTTP ' + resp.status);
+          log.push(tag + ': ' + msg);
+          if(/api key not valid|API_KEY_INVALID|invalid api key/i.test(msg)) throw new Error('BAD_KEY');
+          // Not an auth problem → the other auth mode would fail the same way
+          if(resp.status === 404 || resp.status === 429 || resp.status >= 500) skipQuery = true;
+        }
+      }
+    }
+    throw new Error(log.slice(-3).join('\n') || 'No response');
+  }
+
+  function toItems(parsed){
+    const arr = Array.isArray(parsed.items) ? parsed.items : (parsed && parsed.name ? [parsed] : []);
+    const val = v => (v != null && v !== '' && isFinite(parseFloat(v))) ? parseFloat(v) : null;
+    return arr.map(it => {
+      const qty = Math.max(1, Math.round(parseFloat(it.qty) || 1));
+      const cipher = String(it.cost_cipher || '').replace(/[^A-Ja-j.]/g, '').toUpperCase();
+      let unit = decodeCipher(cipher);
+      if(unit == null) unit = val(it.unit_cost);
+      const totalCost = val(it.total_cost), totalSales = val(it.total_sales), unitSales = val(it.unit_sales);
+      const cost = totalCost != null ? totalCost : (unit != null ? round2(unit * qty) : null);
+      const sales = totalSales != null ? totalSales : (unitSales != null ? round2(unitSales * qty) : null);
+      return {name:cleanName(it.name), dept:cleanName(it.department).toUpperCase(), qty, cost, sales,
+        cipher: (totalCost == null && decodeCipher(cipher) != null) ? cipher : ''};
+    }).filter(it => it.name || it.cost != null || it.sales != null);
+  }
+
+  function fillFormFromItem(it){
+    $('fName').value = it.name || '';
+    if(it.dept) $('fDept').value = it.dept;
+    $('fQty').value = it.qty || 1;
+    $('fSales').value = it.sales != null ? it.sales : '';
+    if(it.cipher){ setCodeValue(it.cipher); }
+    else{ setCodeValue(''); $('fCost').value = it.cost != null ? it.cost : ''; updateProfit(); }
+    $('fName').scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  function renderScanResults(){
+    const box = $('scanResults');
+    if(scanItems.length < 2){ box.innerHTML = ''; return; }
+    box.innerHTML = scanItems.map((it,i) =>
+      '<div class="res"><div><b>'+esc(it.name || 'Item '+(i+1))+'</b>QTY '+fmt0(it.qty)+' · Cost '+(it.cost != null ? fmt2(it.cost) : '—')+
+      ' · Sales '+(it.sales != null ? fmt2(it.sales) : '—')+(it.cipher ? ' · '+esc(it.cipher) : '')+'</div>' +
+      '<button type="button" class="btn sm blue" data-fill="'+i+'">Use</button></div>').join('') +
+      '<button type="button" class="btn block save" id="addAllBtn">✓ Add all '+scanItems.length+' items to report</button>';
+  }
+  $('scanResults').addEventListener('click', e => {
+    const b = e.target.closest('[data-fill]');
+    if(b){ const it = scanItems[parseInt(b.getAttribute('data-fill'), 10)]; if(it){ fillFormFromItem(it); toast('Form filled — check and tap Save Entry'); } return; }
+    if(e.target.closest('#addAllBtn')){
+      let n = 0;
+      scanItems.forEach(it => {
+        if(!it.name) return;
+        addOrMerge({name:it.name, dept:it.dept || 'SERVICE', qty:it.qty, cost:it.cost || 0, sales:it.sales || 0, date:todayStr(), note:''});
+        n++;
+      });
+      saveRecords(); render(); scanItems = []; renderScanResults();
+      toast(n + ' items added to report');
+    }
+  });
+
+  async function runScan(){
+    if(!pending){ toast('Choose a photo first'); return; }
+    if(!getApiKey()){
+      setStatus('Add your Gemini API key first (🔑 at the top), then tap AI Scan.', 'err'); setChip('Key needed', 'err');
+      openKeyModal(); return;
+    }
+    $('scanBtn').disabled = true; setChip('Scanning…', 'busy'); scanItems = []; renderScanResults();
+    try{
+      const {parsed, model, version, auth} = await geminiScan(pending.mime, pending.data, m => setStatus(m));
+      scanItems = toItems(parsed);
+      if(!scanItems.length){ setStatus('Scan finished, but nothing readable was found. Try a clearer, closer photo.', 'err'); setChip('Nothing found', 'err'); return; }
+      const f = scanItems[0];
+      fillFormFromItem(f);
+      setStatus('✅ Scanned with ' + model + ' (' + version + ', ' + auth + ' key)' +
+        (f.cipher ? '\nCost code ' + f.cipher + ' → ' + fmt0(decodeCipher(f.cipher)) + ' per unit' : '') +
+        (scanItems.length > 1 ? '\n' + scanItems.length + ' items found — pick one, or add all.' : '\nCheck the form and tap Save Entry.'), 'ok');
+      setChip('Done', 'ok'); renderScanResults();
+    }catch(e){
+      setChip('Error', 'err');
+      if(e.message === 'BAD_KEY') setStatus('Your API key was rejected. Open 🔑 and paste a valid key.', 'err');
+      else if(e.message === 'NO_KEY') setStatus('Add your Gemini API key first.', 'err');
+      else setStatus('Scan failed on every model. Last errors:\n' + e.message, 'err');
+    }finally{ $('scanBtn').disabled = false; }
+  }
+  $('scanBtn').addEventListener('click', runScan);
+
+  /* ================= LIVE CAMERA (in-app, tap to focus) ================= */
+  let camStream = null, camTrack = null, torchOn = false, focusTimer = null;
+  const camEl = $('cam'), camVideo = $('camVideo');
+
+  function camCaps(){ try{ return camTrack && camTrack.getCapabilities ? camTrack.getCapabilities() : {}; }catch(e){ return {}; } }
+  function camApply(adv){ return camTrack ? camTrack.applyConstraints({advanced:[adv]}).catch(() => {}) : Promise.resolve(); }
+
+  async function openCamera(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      toast('Live camera not supported here — use 📱 Phone Camera'); return;
+    }
+    const tries = [
+      {facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080}},
+      {facingMode:'environment'},
+      true
+    ];
+    let lastErr = null;
+    for(const v of tries){
+      try{ camStream = await navigator.mediaDevices.getUserMedia({audio:false, video:v}); lastErr = null; break; }
+      catch(e){
+        lastErr = e;
+        if(e && (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError' || e.name === 'SecurityError')) break;
+      }
+    }
+    if(!camStream){
+      const n = (lastErr && lastErr.name) || 'Error';
+      const why =
+        (n === 'NotAllowedError' || n === 'PermissionDeniedError') ? 'Camera permission is denied. Allow it in phone Settings → Apps → Chrome (or this app) → Permissions → Camera.' :
+        (n === 'NotFoundError' || n === 'OverconstrainedError') ? 'No usable camera was found.' :
+        (n === 'NotReadableError' || n === 'AbortError') ? 'The camera is being used by another app. Close it and try again.' :
+        n === 'SecurityError' ? 'The camera needs a secure https page.' : 'Could not start the camera.';
+      $('preview').classList.add('show');
+      setStatus('📷 ' + why + ' (' + n + ')\nYou can use 📱 Phone Camera instead.', 'err'); setChip('Camera error', 'err');
+      toast('Camera error: ' + n);
+      return;
+    }
+    camEl.classList.add('show');
+    camVideo.srcObject = camStream;
+    try{ await camVideo.play(); }catch(e){}
+    camTrack = camStream.getVideoTracks()[0];
+    setupCamControls();
+  }
+
+  function setupCamControls(){
+    const caps = camCaps();
+    torchOn = false; $('camTorch').classList.remove('on');
+    if(caps.focusMode && caps.focusMode.indexOf('continuous') !== -1) camApply({focusMode:'continuous'});
+    const zr = $('camZoomRow');
+    if(caps.zoom && caps.zoom.max > caps.zoom.min){
+      const z = $('camZoom'); z.min = caps.zoom.min; z.max = caps.zoom.max; z.step = caps.zoom.step || 0.1;
+      let cur = caps.zoom.min; try{ cur = camTrack.getSettings().zoom || cur; }catch(e){}
+      z.value = cur; $('camZoomVal').textContent = (+cur).toFixed(1) + 'x'; zr.classList.add('show');
+    }else{ zr.classList.remove('show'); }
+    $('camTorch').classList.toggle('hidden', !caps.torch);
+  }
+
+  function closeCamera(){
+    if(camStream) camStream.getTracks().forEach(t => t.stop());
+    camStream = null; camTrack = null; torchOn = false; clearTimeout(focusTimer);
+    camVideo.srcObject = null; camEl.classList.remove('show');
+  }
+
+  $('camStage').addEventListener('click', e => {
+    if(!camTrack) return;
+    const r = $('camStage').getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const ring = $('focusRing'); ring.style.left = px + 'px'; ring.style.top = py + 'px';
+    ring.classList.remove('on'); void ring.offsetWidth; ring.classList.add('on');
+    setTimeout(() => ring.classList.remove('on'), 900);
+    const caps = camCaps(), modes = caps.focusMode || [];
+    const x = Math.min(1, Math.max(0, px / r.width)), y = Math.min(1, Math.max(0, py / r.height));
+    const mode = modes.indexOf('single-shot') !== -1 ? 'single-shot' : (modes.indexOf('manual') !== -1 ? 'manual' : null);
+    if(mode){
+      camTrack.applyConstraints({advanced:[{focusMode:mode, pointsOfInterest:[{x:x, y:y}]}]}).catch(() => camApply({focusMode:mode}));
+      clearTimeout(focusTimer);
+      if(modes.indexOf('continuous') !== -1) focusTimer = setTimeout(() => camApply({focusMode:'continuous'}), 2500);
+    }
+  });
+  $('camZoom').addEventListener('input', e => {
+    const v = parseFloat(e.target.value); $('camZoomVal').textContent = v.toFixed(1) + 'x'; camApply({zoom:v});
+  });
+  $('camTorch').addEventListener('click', () => { torchOn = !torchOn; $('camTorch').classList.toggle('on', torchOn); camApply({torch:torchOn}); });
+  $('camShutter').addEventListener('click', () => {
+    const w = camVideo.videoWidth, h = camVideo.videoHeight;
+    if(!w || !h){ toast('Camera not ready yet'); return; }
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    c.getContext('2d').drawImage(camVideo, 0, 0, w, h);
+    c.toBlob(blob => {
+      if(!blob){ toast('Could not capture photo'); return; }
+      closeCamera();
+      loadPhoto(new File([blob], 'capture-' + Date.now() + '.jpg', {type:'image/jpeg'}));
+    }, 'image/jpeg', 0.92);
+  });
+  $('camClose').addEventListener('click', closeCamera);
+  $('liveCamBtn').addEventListener('click', openCamera);
+  document.addEventListener('visibilitychange', () => { if(document.hidden && camStream) closeCamera(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape'){ if(camStream) closeCamera(); closeKeyModal(); } });
+
+  /* ================= INIT ================= */
+  $('fDate').value = todayStr();
+  updateProfit(); refreshKeyUI(); render();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+})();
+</script>
+</body>
+</html>
